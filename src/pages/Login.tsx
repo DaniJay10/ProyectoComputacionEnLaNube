@@ -1,23 +1,20 @@
 import { useState } from "react";
-import { auth } from "../firebase/firebaseClient";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { Link, useNavigate } from "react-router-dom";
 
-export default function AuthForm() {
+export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
-  const onSubmit = async (e: React.FormEvent) => {
+  const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setErrorMsg("");
-    setLoading(true);
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-    } catch (err: any) {
-      setErrorMsg(err?.code || err?.message || "Error al iniciar sesión");
-    } finally {
-      setLoading(false);
+    if (email === "admin" && password === "1234") {
+      localStorage.setItem("auth", "true");
+      setError(null);
+      navigate("/app", { replace: true });
+    } else {
+      setError("Credenciales inválidas");
     }
   };
 
@@ -29,19 +26,22 @@ export default function AuthForm() {
             <div className="card-body">
               <h2 className="h4 mb-3 text-center">Iniciar sesión</h2>
 
-              {errorMsg && (
-                <div className="alert alert-danger py-2 mb-3">{errorMsg}</div>
+              {error && (
+                <div className="alert alert-danger py-2" role="alert">
+                  {error}
+                </div>
               )}
 
               <form onSubmit={onSubmit}>
                 <div className="mb-3">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">Usuario</label>
                   <input
-                    type="email"
+                    type="text"
                     className="form-control"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
+                    placeholder="example@gmail.com"
                   />
                 </div>
 
@@ -53,17 +53,20 @@ export default function AuthForm() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    placeholder="*****"
                   />
                 </div>
 
-                <button
-                  type="submit"
-                  className="btn btn-primary w-100 mt-3"
-                  disabled={loading}
-                >
-                  {loading ? "Procesando..." : "Entrar"}
+                <button type="submit" className="btn btn-primary w-100 mt-3">
+                  Entrar
                 </button>
               </form>
+
+              <div className="text-center mt-3">
+                <small className="text-muted">
+                  ¿No tienes una cuenta? <Link to="/register">Regístrate</Link>
+                </small>
+              </div>
             </div>
           </div>
         </div>

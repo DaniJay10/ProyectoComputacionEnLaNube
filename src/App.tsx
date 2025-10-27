@@ -1,12 +1,26 @@
-import AuthForm from "./components/AuthForm";
+import { Routes, Route, Navigate } from "react-router-dom";
+import Login from "./pages/Login";
+import Register from "./pages/Register";
+import Index from "./pages/Index";
 
-function App() {
+export default function App() {
   return (
-    <main className="container py-4">
-      <h1 className="h3 mb-3">Mi App de Gastos</h1>
-      <AuthForm />
-    </main>
+    <Routes>
+      <Route path="/" element={<Navigate to="/login" replace />} />
+
+      <Route
+        path="/login"
+        element={
+          <main className="container py-4">
+            <h1 className="h3 mb-3">Mi App de Gastos</h1>
+            <Login />
+          </main>
+        }
+      />
+
+      <Route path="/register" element={<Register />} />
+
+      <Route path="/app" element={<Index />} />
+    </Routes>
   );
 }
-
-export default App;

@@ -1,12 +1,21 @@
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-export default function AuthForm() {
+export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    console.log({ email, password });
+    if (email === "admin" && password === "1234") {
+      localStorage.setItem("auth", "true");
+      setError(null);
+      navigate("/app", { replace: true });
+    } else {
+      setError("Credenciales inválidas");
+    }
   };
 
   return (
@@ -16,15 +25,23 @@ export default function AuthForm() {
           <div className="card shadow-sm">
             <div className="card-body">
               <h2 className="h4 mb-3 text-center">Iniciar sesión</h2>
+
+              {error && (
+                <div className="alert alert-danger py-2" role="alert">
+                  {error}
+                </div>
+              )}
+
               <form onSubmit={onSubmit}>
                 <div className="mb-3">
-                  <label className="form-label">Email</label>
+                  <label className="form-label">Usuario</label>
                   <input
-                    type="email"
+                    type="text"
                     className="form-control"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
+                    placeholder="example@gmail.com"
                   />
                 </div>
 
@@ -36,6 +53,7 @@ export default function AuthForm() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
+                    placeholder="*****"
                   />
                 </div>
 
@@ -43,6 +61,12 @@ export default function AuthForm() {
                   Entrar
                 </button>
               </form>
+
+              <div className="text-center mt-3">
+                <small className="text-muted">
+                  ¿No tienes una cuenta? <Link to="/register">Regístrate</Link>
+                </small>
+              </div>
             </div>
           </div>
         </div>

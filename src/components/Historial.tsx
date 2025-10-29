@@ -7,7 +7,7 @@ export interface Gasto {
   tipo: string;
   valor: number;
   fecha: string;
-  descripcion: string; 
+  descripcion: string;
 }
 
 export interface Ingreso {
@@ -39,7 +39,7 @@ const Historial: React.FC<Props> = ({ gastos, ingresos, formatoCOP }) => {
               <th>Fecha</th>
               <th>Categoría</th>
               <th>Tipo</th>
-              <th>Descripción</th> 
+              <th>Descripción</th>
               <th>Valor</th>
             </tr>
           </thead>
@@ -49,7 +49,7 @@ const Historial: React.FC<Props> = ({ gastos, ingresos, formatoCOP }) => {
                 <td>{g.fecha}</td>
                 <td>{g.categoria}</td>
                 <td>{g.tipo}</td>
-                <td>{g.descripcion}</td> 
+                <td>{g.descripcion}</td>
                 <td>{formatoCOP.format(g.valor)}</td>
               </tr>
             ))}
@@ -77,7 +77,11 @@ const Historial: React.FC<Props> = ({ gastos, ingresos, formatoCOP }) => {
         <div className="mt-4 text-center">
           <h5>Total Ingresos: {formatoCOP.format(totalIngresos)}</h5>
           <h5>Total Gastos: {formatoCOP.format(totalGastos)}</h5>
-          <h4 className={`fw-bold mt-3 ${balance >= 0 ? "text-success" : "text-danger"}`}>
+          <h4
+            className={`fw-bold mt-3 ${
+              balance >= 0 ? "text-success" : "text-danger"
+            }`}
+          >
             Balance: {formatoCOP.format(balance)}
           </h4>
         </div>

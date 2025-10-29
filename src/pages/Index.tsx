@@ -10,7 +10,7 @@ import {
   Alert,
 } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
-import Historial, { type Gasto, type Ingreso } from "./Historial";
+import Historial, { type Gasto, type Ingreso } from "../components/Historial";
 
 const Index: React.FC = () => {
   const navigate = useNavigate();

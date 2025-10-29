@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { logout } from "../Auth";
 
 export default function Index() {
   const navigate = useNavigate();
@@ -9,8 +10,8 @@ export default function Index() {
     if (!isAuth) navigate("/login", { replace: true });
   }, [navigate]);
 
-  const handleLogout = () => {
-    localStorage.removeItem("auth");
+  const onLogout = () => {
+    logout();
     navigate("/login", { replace: true });
   };
 
@@ -20,7 +21,7 @@ export default function Index() {
         <button
           type="button"
           className="btn btn-outline-secondary btn-sm"
-          onClick={handleLogout}
+          onClick={onLogout}
           aria-label="Cerrar sesión"
         >
           ← Cerrar sesión

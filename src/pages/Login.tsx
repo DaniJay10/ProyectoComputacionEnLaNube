@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
+import { login } from "../services/pbAuth.ts";
 
 export default function Login() {
   const [email, setEmail] = useState("");
@@ -7,14 +8,15 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null);
   const navigate = useNavigate();
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email === "admin" && password === "1234") {
+    setError(null);
+    try {
+      await login(email, password);
       localStorage.setItem("auth", "true");
-      setError(null);
       navigate("/app", { replace: true });
-    } else {
-      setError("Credenciales inválidas");
+    } catch (err: any) {
+      setError(err?.message ?? "Credenciales inválidas");
     }
   };
 
@@ -34,7 +36,7 @@ export default function Login() {
 
               <form onSubmit={onSubmit}>
                 <div className="mb-3">
-                  <label className="form-label">Usuario</label>
+                  <label className="form-label">Usuario o Correo</label>
                   <input
                     type="text"
                     className="form-control"

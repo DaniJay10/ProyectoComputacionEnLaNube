@@ -11,6 +11,8 @@ import {
 } from "react-bootstrap";
 import { useNavigate } from "react-router-dom";
 import Historial, { type Gasto, type Ingreso } from "../components/Historial";
+import { createGasto, listGastos } from "../services/pbGastos";
+import { createIngreso, listIngresos } from "../services/pbIngresos";
 
 const Index: React.FC = () => {
   const navigate = useNavigate();
@@ -68,47 +70,80 @@ const Index: React.FC = () => {
     parseInt(valorFormateado.replace(/[^\d]/g, "")) || 0;
 
   // Guardar gasto
-  const handleSubmitGasto = (e: React.FormEvent) => {
+  const handleSubmitGasto = async (e: React.FormEvent) => {
     e.preventDefault();
-    const nuevoGasto: Gasto = {
-      id: Date.now(),
-      categoria: gastoCategoria,
-      tipo: gastoTipo,
-      valor: parseValor(gastoValor),
-      fecha: new Date().toLocaleDateString(),
-      descripcion: gastoDescripcion,
-    };
-    const nuevosGastos = [...gastos, nuevoGasto];
-    setGastos(nuevosGastos);
-    localStorage.setItem("gastos", JSON.stringify(nuevosGastos));
+    try {
+      await createGasto({
+        valor: parseValor(gastoValor),
+        categoria: gastoCategoria as
+          | "Comida"
+          | "Transporte"
+          | "Servicios"
+          | "Ropa"
+          | "Educacion"
+          | "Salud"
+          | "Otros",
 
-    // Limpiar campos
-    setGastoCategoria("");
-    setGastoTipo("");
-    setGastoValor("");
-    setGastoDescripcion("");
+        tipoPago: (gastoTipo || "") as
+          | "Efectivo"
+          | "Tarjeta"
+          | "Transferencia"
+          | "Otro",
+        descripcion: gastoDescripcion || undefined,
+        fecha: new Date().toISOString(),
+      });
 
-    setMensajeExito("Gasto guardado exitosamente");
-    setTimeout(() => setMensajeExito(""), 3000);
-    setView("menu");
+      const pbItems = await listGastos();
+      const uiItems = pbItems.map((r) => ({
+        id: r.id as unknown as number,
+        categoria: r.categoria,
+        tipo: r.tipoPago,
+        valor: r.valor,
+        fecha: new Date(r.fecha).toLocaleDateString(),
+        descripcion: r.descripcion ?? "",
+      })) as unknown as Gasto[];
+
+      setGastos(uiItems);
+      setGastoCategoria("");
+      setGastoTipo("");
+      setGastoValor("");
+      setGastoDescripcion("");
+      setMensajeExito("Gasto guardado exitosamente");
+      setTimeout(() => setMensajeExito(""), 3000);
+      setView("menu");
+    } catch (err: any) {
+      const msg = err?.message ?? "Error al guardar el gasto";
+      setMensajeExito("");
+      alert(msg);
+    }
   };
 
   // Guardar ingreso
-  const handleSubmitIngreso = (e: React.FormEvent) => {
+  const handleSubmitIngreso = async (e: React.FormEvent) => {
     e.preventDefault();
-    const nuevoIngreso: Ingreso = {
-      id: Date.now(),
-      valor: parseValor(ingresoValor),
-      fecha: new Date().toLocaleDateString(),
-    };
-    const nuevosIngresos = [...ingresos, nuevoIngreso];
-    setIngresos(nuevosIngresos);
-    localStorage.setItem("ingresos", JSON.stringify(nuevosIngresos));
+    try {
+      await createIngreso({
+        valor: parseValor(ingresoValor),
+        fecha: new Date().toISOString(),
+      });
 
-    setIngresoValor("");
-    setMensajeExito("Ingreso guardado exitosamente");
-    setTimeout(() => setMensajeExito(""), 3000);
-    setView("menu");
+      const pbItems = await listIngresos();
+      const uiItems = pbItems.map((r) => ({
+        id: r.id as unknown as number,
+        valor: r.valor,
+        fecha: new Date(r.fecha).toLocaleDateString(),
+      })) as unknown as Ingreso[];
+
+      setIngresos(uiItems);
+
+      setIngresoValor("");
+      setMensajeExito("Ingreso guardado exitosamente");
+      setTimeout(() => setMensajeExito(""), 3000);
+      setView("menu");
+    } catch (err: any) {
+      const msg = err?.message ?? "Error al guardar el ingreso";
+      alert(msg);
+    }
   };
 
   return (
@@ -233,13 +268,20 @@ const Index: React.FC = () => {
 
             <Form.Group className="mb-3">
               <Form.Label>Categoría</Form.Label>
-              <Form.Control
-                type="text"
+              <Form.Select
                 value={gastoCategoria}
                 onChange={(e) => setGastoCategoria(e.target.value)}
-                placeholder="Ingrese categoría"
                 required
-              />
+              >
+                <option value="">Seleccionar...</option>
+                <option value="Comida">Comida</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Servicios">Servicios</option>
+                <option value="Ropa">Ropa</option>
+                <option value="Educacion">Educación</option>
+                <option value="Salud">Salud</option>
+                <option value="Otros">Otros</option>
+              </Form.Select>
             </Form.Group>
 
             <Form.Group className="mb-3">

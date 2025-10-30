@@ -13,14 +13,12 @@ import { useNavigate } from "react-router-dom";
 import Historial, { type Gasto, type Ingreso } from "../components/Historial";
 import { createGasto, listGastos } from "../services/pbGastos";
 import { createIngreso, listIngresos } from "../services/pbIngresos";
+import { useEffect } from "react";
 
 const Index: React.FC = () => {
   const navigate = useNavigate();
 
-  const [gastos, setGastos] = useState<Gasto[]>(() => {
-    const saved = localStorage.getItem("gastos");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [gastos, setGastos] = useState<Gasto[]>([]);
 
   const [ingresos, setIngresos] = useState<Ingreso[]>([]);
 
@@ -46,6 +44,33 @@ const Index: React.FC = () => {
     currency: "COP",
     minimumFractionDigits: 0,
   });
+
+  useEffect(() => {
+    if (view !== "historial") return;
+
+    let cancelado = false;
+    (async () => {
+      try {
+        const pbItems = await listIngresos();
+        if (cancelado) return;
+
+        const uiItems = pbItems.map((r) => ({
+          id: r.id as unknown as number,
+          valor: r.valor,
+          fecha: new Date(r.fecha).toLocaleDateString(),
+          descripcion: "",
+        })) as Ingreso[];
+
+        setIngresos(uiItems);
+      } catch (e) {
+        console.warn(e);
+      }
+    })();
+
+    return () => {
+      cancelado = true;
+    };
+  }, [view]);
 
   // Formatear valor mientras se escribe
   const handleValorChange = (

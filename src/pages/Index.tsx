@@ -22,10 +22,7 @@ const Index: React.FC = () => {
     return saved ? JSON.parse(saved) : [];
   });
 
-  const [ingresos, setIngresos] = useState<Ingreso[]>(() => {
-    const saved = localStorage.getItem("ingresos");
-    return saved ? JSON.parse(saved) : [];
-  });
+  const [ingresos, setIngresos] = useState<Ingreso[]>([]);
 
   const [view, setView] = useState<"menu" | "gasto" | "ingreso" | "historial">(
     "menu"

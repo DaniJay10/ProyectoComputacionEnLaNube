@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { registerUser } from "../services/pbUsers";
 import { Modal, Button } from "react-bootstrap";
+import emailjs from "@emailjs/browser";
 
 //Funcion para verificar usuario y guardarlo en pocketbase
 function makeUsername(nombre: string, correo: string): string {
@@ -14,6 +15,21 @@ function makeUsername(nombre: string, correo: string): string {
   return finalU;
 }
 
+type EmailParams = { name: string; email: string };
+
+async function sendWelcomeEmail(params: EmailParams) {
+  const serviceId = import.meta.env.VITE_EMAILJS_SERVICE_ID as string;
+  const templateId = import.meta.env.VITE_EMAILJS_TEMPLATE_ID as string;
+  const publicKey = import.meta.env.VITE_EMAILJS_PUBLIC_KEY as string;
+
+  if (!serviceId || !templateId || !publicKey) {
+    console.warn("EmailJS env vars faltantes; se omite envío de correo.");
+    return;
+  }
+
+  await emailjs.send(serviceId, templateId, params, { publicKey });
+}
+
 export default function Registro() {
   const [formulario, setFormulario] = useState({
     nombre: "",
@@ -24,6 +40,7 @@ export default function Registro() {
   const navigate = useNavigate();
   const [mensaje, setMensaje] = useState("");
   const [showSuccess, setShowSuccess] = useState(false);
+  const [cargando, setCargando] = useState(false);
 
   const manejarCambio = (
     e: React.ChangeEvent<
@@ -55,6 +72,7 @@ export default function Registro() {
       return;
     }
 
+    setCargando(true);
     try {
       const username = makeUsername(formulario.nombre, formulario.correo);
 
@@ -65,11 +83,27 @@ export default function Registro() {
         username,
       });
 
+      try {
+        await sendWelcomeEmail({
+          name: formulario.nombre,
+          email: formulario.correo.trim(),
+        });
+      } catch (e: any) {
+        console.warn("Fallo envío de correo:", e);
+        setMensaje(
+          e?.message
+            ? `Tu cuenta fue creada, pero falló el envío del correo: ${e.message}`
+            : "Tu cuenta fue creada, pero falló el envío del correo."
+        );
+      }
+
       setFormulario({ nombre: "", correo: "", contraseña: "", confirmar: "" });
       setMensaje("");
       setShowSuccess(true);
     } catch (err: any) {
       setMensaje(err?.message ?? "No se pudo registrar. Intenta de nuevo.");
+    } finally {
+      setCargando(false);
     }
   };
 
@@ -145,8 +179,12 @@ export default function Registro() {
 
         {mensaje && <div className="alert alert-info py-2">{mensaje}</div>}
 
-        <button type="submit" className="btn btn-primary w-100">
-          Registrarme
+        <button
+          type="submit"
+          className="btn btn-primary w-100"
+          disabled={cargando}
+        >
+          {cargando ? "Procesando..." : "Registrarme"}
         </button>
       </form>
 

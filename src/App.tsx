@@ -13,7 +13,7 @@ export default function App() {
         path="/login"
         element={
           <main className="container py-4">
-            <h1 className="h3 mb-3">Control de gastos</h1>
+            <h1 className="h3 mb-3">Control de gastos ZENTRY</h1>
             <Login />
           </main>
         }

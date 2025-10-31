@@ -181,7 +181,7 @@ const Index: React.FC = () => {
           </Button>
         )}
         <h2 className="text-center fw-bold text-primary flex-grow-1 mb-0">
-          ZENTRY
+          App de gastos ZENTRY
         </h2>
         <div style={{ width: "120px" }} />
       </div>

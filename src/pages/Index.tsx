@@ -14,6 +14,7 @@ import Historial, { type Gasto, type Ingreso } from "../components/Historial";
 import { createGasto, listGastos } from "../services/pbGastos";
 import { createIngreso, listIngresos } from "../services/pbIngresos";
 import { useEffect } from "react";
+import { logout } from "../Auth";
 
 const Index: React.FC = () => {
   const navigate = useNavigate();
@@ -51,17 +52,29 @@ const Index: React.FC = () => {
     let cancelado = false;
     (async () => {
       try {
-        const pbItems = await listIngresos();
+        const [pbIngresos, pbGastos] = await Promise.all([
+          listIngresos(),
+          listGastos(),
+        ]);
         if (cancelado) return;
 
-        const uiItems = pbItems.map((r) => ({
-          id: r.id as unknown as number,
+        const uiIngresos = pbIngresos.map((r, i) => ({
+          id: i,
           valor: r.valor,
           fecha: new Date(r.fecha).toLocaleDateString(),
-          descripcion: "",
         })) as Ingreso[];
 
-        setIngresos(uiItems);
+        const uiGastos = pbGastos.map((r, i) => ({
+          id: i,
+          categoria: r.categoria,
+          tipo: r.tipoPago,
+          valor: r.valor,
+          fecha: new Date(r.fecha).toLocaleDateString(),
+          descripcion: r.descripcion ?? "",
+        })) as Gasto[];
+
+        setIngresos(uiIngresos);
+        setGastos(uiGastos);
       } catch (e) {
         console.warn(e);
       }
@@ -409,7 +422,7 @@ const Index: React.FC = () => {
             variant="danger"
             onClick={() => {
               setShowConfirmLogout(false);
-              localStorage.setItem("auth", "false");
+              logout();
               navigate("/", { replace: true });
             }}
           >

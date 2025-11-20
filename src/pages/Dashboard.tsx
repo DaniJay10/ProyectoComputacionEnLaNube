@@ -42,7 +42,7 @@ const Dashboard: React.FC = () => {
         if (cancelado) return;
 
         const puntos: IngresoChartPoint[] = pbIngresos
-          .map((ing: any) => ({
+          .map((ing) => ({
             fecha: new Date(ing.fecha).toLocaleDateString("es-CO"),
             valor: ing.valor, // eje Y
           }))
@@ -55,7 +55,7 @@ const Dashboard: React.FC = () => {
           });
 
         setDataIngresos(puntos);
-      } catch (err: any) {
+      } catch (err) {
         console.error(err);
         setErrorIngresos("Error al cargar los ingresos para la gráfica");
       } finally {
@@ -119,7 +119,7 @@ const Dashboard: React.FC = () => {
                   <XAxis dataKey="fecha" />
                   <YAxis />
                   <Tooltip
-                    formatter={(value: any) => formatoCOP.format(value)}
+                    formatter={(value: number) => formatoCOP.format(value)}
                     labelFormatter={(label) => `Fecha: ${label}`}
                   />
                   <Line

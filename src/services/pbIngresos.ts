@@ -18,28 +18,35 @@ function getAPIBase(): string {
   return v.replace(/\/+$/, "");
 }
 
-function getAuth() {
+function getAuth(): { token: string; userId: string } {
   const token = localStorage.getItem("pb_token");
   const userRaw = localStorage.getItem("pb_user");
   if (!token || !userRaw) throw new Error("No hay sesión activa");
+
   let userId = "";
   try {
     userId = JSON.parse(userRaw)?.id ?? "";
-  } catch {}
+  } catch (error) {
+    console.error("Error parseando pb_user desde localStorage:", error);
+  }
+
   if (!userId) throw new Error("Usuario inválido en sesión");
   return { token, userId };
 }
 
-async function handleJSON(res: Response) {
+async function handleJSON(res: Response): Promise<unknown> {
   if (!res.ok) {
     let msg = `Error ${res.status}`;
     try {
-      const j = await res.json();
-      if (j?.message) msg = j.message;
-    } catch {}
+      const j = (await res.json()) as { message?: string };
+      if (j.message) msg = j.message;
+    } catch (error) {
+      console.error("Error parseando JSON en handleJSON:", error);
+    }
     throw new Error(msg);
   }
-  return (await res.json()) as any;
+
+  return await res.json();
 }
 
 export async function createIngreso(
@@ -57,28 +64,34 @@ export async function createIngreso(
     body: JSON.stringify({ ...input, user: userId }),
   });
 
-  return await handleJSON(res);
+  const data = (await handleJSON(res)) as IngresoRecord;
+  return data;
 }
 
 export async function listIngresos(): Promise<IngresoRecord[]> {
   const { token, userId } = getAuth();
   const API = getAPIBase();
+
   const url =
     `${API}/api/collections/ingresos/records` +
     `?filter=(user="${encodeURIComponent(userId)}")&sort=-fecha`;
+
   const res = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
   });
-  const data = await handleJSON(res);
-  return Array.isArray(data?.items) ? (data.items as IngresoRecord[]) : [];
+
+  const data = (await handleJSON(res)) as { items?: IngresoRecord[] };
+  return Array.isArray(data.items) ? data.items : [];
 }
 
 export async function deleteIngreso(id: string): Promise<void> {
   const { token } = getAuth();
   const API = getAPIBase();
+
   const res = await fetch(`${API}/api/collections/ingresos/records/${id}`, {
     method: "DELETE",
     headers: { Authorization: `Bearer ${token}` },
   });
+
   await handleJSON(res);
 }

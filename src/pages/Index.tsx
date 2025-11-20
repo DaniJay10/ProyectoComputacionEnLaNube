@@ -146,8 +146,12 @@ const Index: React.FC = () => {
       setMensajeExito("Gasto guardado exitosamente");
       setTimeout(() => setMensajeExito(""), 3000);
       setView("menu");
-    } catch (err: any) {
-      const msg = err?.message ?? "Error al guardar el gasto";
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : "Error al guardar el gasto";
+
       setMensajeExito("");
       alert(msg);
     }
@@ -175,8 +179,12 @@ const Index: React.FC = () => {
       setMensajeExito("Ingreso guardado exitosamente");
       setTimeout(() => setMensajeExito(""), 3000);
       setView("menu");
-    } catch (err: any) {
-      const msg = err?.message ?? "Error al guardar el ingreso";
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : "Error al guardar el ingreso";
+
       alert(msg);
     }
   };

@@ -256,6 +256,22 @@ const Index: React.FC = () => {
               </Card.Body>
             </Card>
           </Col>
+
+          <Col md={4}>
+            <Card
+              className="text-center shadow-sm border-0 rounded-4"
+              style={{ cursor: "pointer" }}
+              onClick={() => navigate("/dashboard")}
+            >
+              <Card.Body>
+                <Card.Title className="fw-semibold">Ver análisis</Card.Title>
+                <Card.Text>
+                  Visualiza gráficas y estadísticas de tus finanzas
+                </Card.Text>
+                <Button>Ir al dashboard</Button>
+              </Card.Body>
+            </Card>
+          </Col>
         </Row>
       )}
 

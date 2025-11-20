@@ -1,6 +1,6 @@
 export type PBAuthResponse = {
   token: string;
-  record: any;
+  record: unknown;
 };
 
 export async function login(
@@ -22,8 +22,13 @@ export async function login(
     let msg = `Login failed (${res.status})`;
     try {
       const err = await res.json();
-      if (err?.message) msg = err.message;
-    } catch {}
+      if (err && typeof err === "object" && "message" in err) {
+        const anyErr = err as { message?: string };
+        if (anyErr.message) msg = anyErr.message;
+      }
+    } catch (error) {
+      console.error("Error Al iniciar sesion:", error);
+    }
     throw new Error(msg);
   }
 

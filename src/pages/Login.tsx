@@ -15,8 +15,13 @@ export default function Login() {
       await login(email, password);
       localStorage.setItem("auth", "true");
       navigate("/app", { replace: true });
-    } catch (err: any) {
-      setError(err?.message ?? "Credenciales inválidas");
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : "Credenciales inválidas";
+
+      setError(msg);
     }
   };
 

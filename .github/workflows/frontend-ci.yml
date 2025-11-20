@@ -1,0 +1,39 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: ["main"] # COMMIT → cuando haces push a main
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # COMMIT → traer el código
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      # BUILD → preparar Node
+      - name: Configurar Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      # BUILD → instalar dependencias
+      - name: Instalar dependencias
+        run: npm ci
+
+      # BUILD → compilar el proyecto (Vite)
+      - name: Build de producción
+        run: npm run build
+
+      # TEST → por ahora un “placeholder” mínimo
+      - name: Tests (placeholder)
+        run: echo "Aquí irían los tests del frontend"
+
+      # DEPLOY → aquí solo documentamos que Railway hace el deploy
+      - name: Deploy (documental)
+        run: echo "El deploy real lo hace Railway cuando recibe la imagen/artefacto"

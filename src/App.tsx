@@ -2,6 +2,8 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Index from "./pages/Index";
+import PrivateRoute from "./routes/PrivateRoute";
+import Dashboard from "./pages/Dashboard";
 
 export default function App() {
   return (
@@ -12,7 +14,7 @@ export default function App() {
         path="/login"
         element={
           <main className="container py-4">
-            <h1 className="h3 mb-3">Mi App de Gastos</h1>
+            <h1 className="h3 mb-3">Control de gastos ZENTRY</h1>
             <Login />
           </main>
         }
@@ -20,7 +22,11 @@ export default function App() {
 
       <Route path="/register" element={<Register />} />
 
-      <Route path="/app" element={<Index />} />
+      {/* Rutas protegidas */}
+      <Route element={<PrivateRoute />}>
+        <Route path="/app" element={<Index />} />
+        <Route path="/dashboard" element={<Dashboard />} />
+      </Route>
     </Routes>
   );
 }

@@ -1,0 +1,38 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # COMMIT  traer el código
+      - name: Checkout código
+        uses: actions/checkout@v4
+
+      # BUILD  preparar Node
+      - name: BUILD - Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      # BUILD instalar dependencias
+      - name: BUILD - dependencias
+        run: npm ci
+
+      - name: BUILD
+        run: npm run build
+
+      #TEST usaremos ESLint
+      - name: TEST
+        run: npm run lint
+
+      # DEPLOY  Solo hacemos un print porque el deploy lo hace Railway
+      - name: DEPLOY
+        run: echo "El deploy real lo hace Railway cuando recibe la imagen/artefacto"

@@ -88,20 +88,27 @@ export default function Registro() {
           name: formulario.nombre,
           email: formulario.correo.trim(),
         });
-      } catch (e: any) {
+      } catch (e) {
         console.warn("Fallo envío de correo:", e);
-        setMensaje(
-          e?.message
+
+        const msg =
+          e instanceof Error && e.message
             ? `Tu cuenta fue creada, pero falló el envío del correo: ${e.message}`
-            : "Tu cuenta fue creada, pero falló el envío del correo."
-        );
+            : "Tu cuenta fue creada, pero falló el envío del correo.";
+
+        setMensaje(msg);
       }
 
       setFormulario({ nombre: "", correo: "", contraseña: "", confirmar: "" });
       setMensaje("");
       setShowSuccess(true);
-    } catch (err: any) {
-      setMensaje(err?.message ?? "No se pudo registrar. Intenta de nuevo.");
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.message
+          ? err.message
+          : "No se pudo registrar. Intenta de nuevo.";
+
+      setMensaje(msg);
     } finally {
       setCargando(false);
     }

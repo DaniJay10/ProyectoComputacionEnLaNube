@@ -20,16 +20,19 @@ function getAPIBase(): string {
   return v.replace(/\/+$/, "");
 }
 
-async function handleJSON(res: Response) {
+async function handleJSON(res: Response): Promise<unknown> {
   if (!res.ok) {
     let msg = `Error ${res.status}`;
     try {
-      const j = await res.json();
-      if (j?.message) msg = j.message;
-    } catch {}
+      const j = (await res.json()) as { message?: string };
+      if (j.message) msg = j.message;
+    } catch (error) {
+      console.error("Error parseando JSON en handleJSON (users):", error);
+    }
     throw new Error(msg);
   }
-  return (await res.json()) as any;
+
+  return await res.json();
 }
 
 export async function registerUser(input: RegisterInput): Promise<UserRecord> {
@@ -39,5 +42,7 @@ export async function registerUser(input: RegisterInput): Promise<UserRecord> {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
   });
-  return await handleJSON(res);
+
+  const data = (await handleJSON(res)) as UserRecord;
+  return data;
 }

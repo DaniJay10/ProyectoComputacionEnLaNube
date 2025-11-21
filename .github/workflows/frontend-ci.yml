@@ -11,27 +11,28 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      # COMMIT → traer el código
+      # COMMIT  traer el código
       - name: Checkout código
         uses: actions/checkout@v4
 
-      # BUILD → preparar Node
+      # BUILD  preparar Node
       - name: BUILD - Node
         uses: actions/setup-node@v4
         with:
           node-version: "20"
           cache: "npm"
 
-      # BUILD → instalar dependencias
+      # BUILD instalar dependencias
       - name: BUILD - dependencias
         run: npm ci
 
       - name: BUILD
         run: npm run build
 
+      #TEST usaremos ESLint
       - name: TEST
         run: npm run lint
 
-      # DEPLOY → aquí solo documentamos que Railway hace el deploy
-      - name: Deploy (documental)
+      # DEPLOY  Solo hacemos un print porque el deploy lo hace Railway
+      - name: DEPLOY
         run: echo "El deploy real lo hace Railway cuando recibe la imagen/artefacto"

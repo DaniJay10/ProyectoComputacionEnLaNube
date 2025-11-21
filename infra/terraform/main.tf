@@ -41,7 +41,7 @@ variable "snapshot_file" {
 variable "frontend_url" {
   description = "URL pública del frontend ZENTRY en Railway"
   type        = string
-  default     = ""
+  default     = "http://computacionenlanube-production.up.railway.app/"
 }
 -------------------------------------------------------------------------------------
 # Servicio backend: PocketBase para ZENTRY 
@@ -68,15 +68,15 @@ resource "zentry_database" "pocketbase_sqlite" {
   description = "Base de datos de ZENTRY gestionada por PocketBase dentro del servicio backend."
 }
 -------------------------------------------------------------------------------------
-# Servicio frontend: PWA ZENTRY (documental)
+# Servicio frontend: PWA ZENTRY 
 
 resource "zentry_service" "frontend" {
   name    = "zentry-frontend"
-  project = var.railway_project  # Se asume mismo proyecto en Railway que el backend
+  project = var.railway_project  
 
   type       = "react_vite_pwa"
   public_url = var.frontend_url
 
-  description = "Frontend de ZENTRY construido con React + Vite y desplegado en Railway."
+  description = "Frontend de ZENTRY construido con React + Vite y desplegado en Railway"
 }
 -------------------------------------------------------------------------------------

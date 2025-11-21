@@ -104,5 +104,34 @@ export async function deleteGasto(id: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
 
-  await handleJSON(res);
+  if (!res.ok) {
+    let msg = `Error ${res.status}`;
+    try {
+      const j = (await res.json()) as { message?: string };
+      if (j.message) msg = j.message;
+    } catch (error) {
+      console.error("Error parseando JSON en deleteGasto:", error);
+    }
+    throw new Error(msg);
+  }
+}
+
+export async function updateGasto(
+  id: string,
+  input: GastoInput
+): Promise<GastoRecord> {
+  const { token } = getAuth();
+  const API = getAPIBase();
+
+  const res = await fetch(`${API}/api/collections/gastos/records/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(input),
+  });
+
+  const data = (await handleJSON(res)) as GastoRecord;
+  return data;
 }

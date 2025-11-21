@@ -95,3 +95,21 @@ export async function deleteIngreso(id: string): Promise<void> {
 
   await handleJSON(res);
 }
+
+export async function updateIngreso(id: string, input: IngresoInput): Promise<IngresoRecord> {
+  const { token } = getAuth();
+  const API = getAPIBase();
+
+  const res = await fetch(`${API}/api/collections/ingresos/records/${id}`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(input),
+  });
+
+  const data = (await handleJSON(res)) as IngresoRecord;
+  return data;
+}
+

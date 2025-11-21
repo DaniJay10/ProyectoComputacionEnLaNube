@@ -106,3 +106,20 @@ export async function deleteGasto(id: string): Promise<void> {
 
   await handleJSON(res);
 }
+
+export async function updateGasto(id: string, input: GastoInput): Promise<GastoRecord> {
+  const { token } = getAuth();
+  const API = getAPIBase();
+
+  const res = await fetch(`${API}/api/collections/gastos/records/${id}`, {
+    method: "PATCH", // PATCH para actualizar parcialmente
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(input),
+  });
+
+  const data = (await handleJSON(res)) as GastoRecord;
+  return data;
+}

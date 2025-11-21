@@ -93,10 +93,22 @@ export async function deleteIngreso(id: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
 
-  await handleJSON(res);
+  if (!res.ok) {
+    let msg = `Error ${res.status}`;
+    try {
+      const j = (await res.json()) as { message?: string };
+      if (j.message) msg = j.message;
+    } catch (error) {
+      console.error("Error parseando JSON en deleteIngreso:", error);
+    }
+    throw new Error(msg);
+  }
 }
 
-export async function updateIngreso(id: string, input: IngresoInput): Promise<IngresoRecord> {
+export async function updateIngreso(
+  id: string,
+  input: IngresoInput
+): Promise<IngresoRecord> {
   const { token } = getAuth();
   const API = getAPIBase();
 
@@ -112,4 +124,3 @@ export async function updateIngreso(id: string, input: IngresoInput): Promise<In
   const data = (await handleJSON(res)) as IngresoRecord;
   return data;
 }
-
